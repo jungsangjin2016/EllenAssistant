@@ -1,29 +1,22 @@
-workflows:
-  ios-unsigned-ipa:
-    name: Build Ellen IPA
-    instance_type: mac_mini_m2
-    max_build_duration: 15
-    scripts:
-      - name: Install XcodeGen
-        script: brew install xcodegen
-      - name: Generate Xcode Project
-        script: xcodegen generate
-      - name: Build Unsigned App
-        script: |
-          xcodebuild \
-            -project EllenAssistant.xcodeproj \
-            -scheme EllenAssistant \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
-      - name: Package IPA
-        script: |
-          mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/EllenAssistant.app Payload/
-          zip -r EllenAssistant.ipa Payload
-    artifacts:
-      - EllenAssistant.ipa
+name: EllenAssistant
+options:
+  bundleIdPrefix: com.ellen
+targets:
+  EllenAssistant:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [Sources]
+    resources:
+      - path: EllenIcon.png
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Info.plist
+      properties:
+        NSMicrophoneUsageDescription: "엘렌과 음성으로 대화하기 위해 마이크 권한이 필요합니다."
+        NSSpeechRecognitionUsageDescription: "음성을 텍스트로 변환하기 위해 음성 인식 권한이 필요합니다."
+        UILaunchScreen: {}
+        CFBundleIconFiles:
+          - EllenIcon.png
