@@ -1,0 +1,23 @@
+name: Build Unsigned IPA
+on: [push]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode Project
+        run: xcodegen generate
+      - name: Build App
+        run: |
+          xcodebuild -project EllenAssistant.xcodeproj -scheme EllenAssistant -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/EllenAssistant.app Payload/
+          zip -r EllenAssistant.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EllenAssistant-IPA
+          path: EllenAssistant.ipa
