@@ -246,5 +246,7 @@ struct ContentView: View {
                 messages.append(ChatMessage(text: reply, isUser: false))
                 voiceManager.speakEllen(reply)
             }
-            return
-        }
+        }.return()
+    }
+}    
+    
