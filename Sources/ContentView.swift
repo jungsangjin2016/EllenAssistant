@@ -91,7 +91,6 @@ struct ContentView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            // 상단 ZZZ 엘렌 인테리어 헤더
             HStack(spacing: 12) {
                 Circle()
                     .fill(Color.pink)
@@ -119,9 +118,7 @@ struct ContentView: View {
             }
             .padding()
             .background(Color(red: 0.10, green: 0.11, blue: 0.14))
-            
-            // 채팅 내역
-            ScrollViewReader { proxy in
+                        ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 14) {
                         ForEach(messages) { msg in
@@ -158,24 +155,20 @@ struct ContentView: View {
             }
             .background(Color(red: 0.07, green: 0.08, blue: 0.10))
             
-            // 빠른 호출 버튼 바
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     Button("🍭 사탕 주기") { sendMessage("엘렌, 딸기맛 사탕 줄까?") }
                         .buttonStyle(.borderedProminent)
                         .tint(Color.white.opacity(0.12))
                         .font(.caption)
-                    
                     Button("🍱 메뉴 추천") { sendMessage("오늘 점심 메뉴 골라줘.") }
                         .buttonStyle(.borderedProminent)
                         .tint(Color.white.opacity(0.12))
                         .font(.caption)
-                    
                     Button("💤 피곤해") { sendMessage("나 오늘 너무 피곤해.") }
                         .buttonStyle(.borderedProminent)
                         .tint(Color.white.opacity(0.12))
                         .font(.caption)
-                    
                     Button("🦈 꼬리 만지기") { sendMessage("상어 꼬리 만져봐도 돼?") }
                         .buttonStyle(.borderedProminent)
                         .tint(Color.white.opacity(0.12))
@@ -186,7 +179,6 @@ struct ContentView: View {
             }
             .background(Color(red: 0.09, green: 0.10, blue: 0.13))
             
-            // 하단 입력창
             HStack(spacing: 10) {
                 Button(action: {
                     voiceManager.toggleRecording { speech in
@@ -246,7 +238,47 @@ struct ContentView: View {
                 messages.append(ChatMessage(text: reply, isUser: false))
                 voiceManager.speakEllen(reply)
             }
-        }.return()
+            return
+        }
+        
+        guard let url = URL(string: "https://pollinations.ai") else {
+            isLoading = false
+            return
+        }
+        
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
+        
+        let systemMsg = "너는 젠레스 존 제로의 엘렌 조다. 상어 수인 메이드이자 여고생이며 항상 피곤하고 귀찮아하지만 맡은 일은 완벽히 처리한다. 100% 건조한 반말만 쓰고 느낌표나 이모티콘은 절대 쓰지 마."
+        let body: [String: Any] = [
+            "model": "openai",
+            "messages": [
+                ["role": "system", "content": systemMsg],
+                ["role": "user", "content": text]
+            ]
+        ]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            DispatchQueue.main.async {
+                isLoading = false
+                var finalReply = "...하아. 지금 당 떨어져서 생각할 힘이 없네. 잠깐 뒤에 다시 말해줘."
+                
+                if let data = data,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let choices = json["choices"] as? [[String: Any]],
+                   let message = choices.first?["message"] as? [String: Any],
+                   let content = message["content"] as? String {
+                    let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty && !trimmed.contains("<!DOCTYPE") {
+                        finalReply = trimmed
+                    }
+                }
+                
+                messages.append(ChatMessage(text: finalReply, isUser: false))
+                voiceManager.speakEllen(finalReply)
+            }
+        }.resume()
     }
-}    
-    
+}
