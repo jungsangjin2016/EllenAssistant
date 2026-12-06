@@ -269,7 +269,7 @@ struct ContentView: View {
             return
         }
         
-        URLSession.shared.dataTask(with: url) { data, _, _ in
+               URLSession.shared.dataTask(with: url) { data, _, _ in
             DispatchQueue.main.async {
                 isLoading = false
                 let fallbacks = [
@@ -277,12 +277,16 @@ struct ContentView: View {
                     "귀찮게... 그런 사소한 것까지 나한테 물어보지 마. 알아서 잘 하잖아.",
                     "아, 머리 아파. 그냥 네 마음대로 해. 나 이제 눈 좀 붙일 거니까."
                 ]
-                let raw = (data != nil ? String(data: data!, encoding: .utf8) : nil) ?? fallbacks.randomElement()!
+                let raw = (data != nil ? String(data: data!, encoding: .utf8) : nil) ?? ""
                 let cleanReply = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-                let finalReply = cleanReply.isEmpty ? fallbacks.randomElement()! : cleanReply
+                
+                // HTML 코드나 에러 페이지가 날아오면 자동으로 차단하고 엘렌 대사로 교체
+                let isBrokenHtml = cleanReply.isEmpty || cleanReply.contains("<") || cleanReply.contains("html") || cleanReply.contains("<!DOCTYPE") || cleanReply.count > 300
+                let finalReply = isBrokenHtml ? fallbacks.randomElement()! : cleanReply
+                
                 messages.append(ChatMessage(text: finalReply, isUser: false))
                 voiceManager.speakEllen(finalReply)
             }
         }.resume()
     }
-}
+}   
