@@ -243,4 +243,46 @@ struct ContentView: View {
         }
         if text.contains("잘 자") || text.contains("굿나잇") {
             return "...응, 잘 자. 내일 아침에 일찍 깨우기만 해 봐. 진짜 가만 안 둘 테니까."
+        } 
+        return nil
+    }
+    
+    func sendMessage(_ text: String) {
+        messages.append(ChatMessage(text: text, isUser: true))
+        
+        if let instant = getInstantEllenReply(text) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                messages.append(ChatMessage(text: instant, isUser: false))
+                voiceManager.speakEllen(instant)
+            }
+            return
         }
+        
+        isLoading = true
+        let p1 = "너는 젠레스 존 제로의 엘렌 조다. 상어 수인 메이드이자 여고생이며 항상 피곤하고 귀찮아하지만 맡은 일은 완벽히 처리한다."
+        let p2 = "100% 건조한 반말만 쓰고 느낌표나 이모티콘은 절대 쓰지 마. 사용자 말: \(text)"
+        let prompt = "\(p1) \(p2)"
+        
+        guard let encoded = prompt.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "https://pollinations.ai") else {
+            isLoading = false
+            return
+        }
+        
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            DispatchQueue.main.async {
+                isLoading = false
+                let fallbacks = [
+                    "...하아. 그건 네가 알아서 좀 해. 난 지금 당 떨어져서 생각할 힘도 없으니까.",
+                    "귀찮게... 그런 사소한 것까지 나한테 물어보지 마. 알아서 잘 하잖아.",
+                    "아, 머리 아파. 그냥 네 마음대로 해. 나 이제 눈 좀 붙일 거니까."
+                ]
+                let raw = (data != nil ? String(data: data!, encoding: .utf8) : nil) ?? fallbacks.randomElement()!
+                let cleanReply = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                let finalReply = cleanReply.isEmpty ? fallbacks.randomElement()! : cleanReply
+                messages.append(ChatMessage(text: finalReply, isUser: false))
+                voiceManager.speakEllen(finalReply)
+            }
+        }.resume()
+    }
+}
