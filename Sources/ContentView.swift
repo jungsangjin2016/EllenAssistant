@@ -24,8 +24,8 @@ class VoiceManager: ObservableObject {
         }
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "ko-KR")
-        utterance.rate = 0.48
-        utterance.pitchMultiplier = 0.90
+        utterance.rate = 0.49
+        utterance.pitchMultiplier = 0.92
         synthesizer.speak(utterance)
     }
     
@@ -35,9 +35,8 @@ class VoiceManager: ObservableObject {
             recognitionRequest?.endAudio()
             isRecording = false
             if !recognizedText.isEmpty {
-                let finalStr = recognizedText
+                onFinished(recognizedText)
                 recognizedText = ""
-                onFinished(finalStr)
             }
         } else {
             startRecording()
@@ -91,55 +90,55 @@ struct ContentView: View {
     
     var body: some View {
         VStack(spacing: 0) {
+            // 상단 헤더
             HStack(spacing: 12) {
-                Circle()
-                    .fill(Color.pink)
-                    .frame(width: 38, height: 38)
-                    .overlay(Text("🦈").font(.system(size: 18)))
-                
+                ZStack {
+                    Circle()
+                        .fill(Color(red: 0.85, green: 0.22, blue: 0.35))
+                        .frame(width: 38, height: 38)
+                    Text("🦈")
+                        .font(.system(size: 20))
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("엘렌 조 (Ellen Joe)")
                         .font(.headline)
                         .foregroundColor(.white)
                     Text("Victoria Housekeeping · 당분 \(sugarLevel)%")
                         .font(.caption2)
-                        .foregroundColor(.pink)
+                        .foregroundColor(Color(red: 0.9, green: 0.3, blue: 0.45))
                 }
-                
                 Spacer()
-                
                 Text(isLoading ? "생각 중..." : "피곤함")
                     .font(.caption)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(Color.white.opacity(0.1))
+                    .padding(.vertical, 4)
+                    .background(Color(red: 0.18, green: 0.20, blue: 0.25))
                     .foregroundColor(.gray)
                     .cornerRadius(12)
             }
             .padding()
-            .background(Color(red: 0.10, green: 0.11, blue: 0.14))
-                        ScrollViewReader { proxy in
+            .background(Color(red: 0.12, green: 0.13, blue: 0.16))
+            
+            // 채팅 내역
+            ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 14) {
+                    LazyVStack(spacing: 12) {
                         ForEach(messages) { msg in
                             HStack(alignment: .top, spacing: 8) {
                                 if msg.isUser { Spacer() }
-                                
                                 if !msg.isUser {
                                     Text("🦈")
-                                        .font(.system(size: 15))
-                                        .padding(8)
-                                        .background(Color.pink.opacity(0.2))
+                                        .font(.system(size: 16))
+                                        .padding(6)
+                                        .background(Color(red: 0.18, green: 0.20, blue: 0.25))
                                         .clipShape(Circle())
                                 }
-                                
                                 Text(msg.text)
-                                    .padding(13)
-                                    .background(msg.isUser ? Color.pink : Color(red: 0.16, green: 0.18, blue: 0.23))
+                                    .padding(12)
+                                    .background(msg.isUser ? Color(red: 0.85, green: 0.22, blue: 0.35) : Color(red: 0.2, green: 0.22, blue: 0.26))
                                     .foregroundColor(.white)
                                     .cornerRadius(16)
-                                    .frame(maxWidth: 255, alignment: msg.isUser ? .trailing : .leading)
-                                
+                                    .frame(maxWidth: 250, alignment: msg.isUser ? .trailing : .leading)
                                 if !msg.isUser { Spacer() }
                             }
                             .id(msg.id)
@@ -153,32 +152,22 @@ struct ContentView: View {
                     }
                 }
             }
-            .background(Color(red: 0.07, green: 0.08, blue: 0.10))
+            .background(Color(red: 0.08, green: 0.09, blue: 0.11))
             
+            // 빠른 호출 바
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    Button("🍭 사탕 주기") { sendMessage("엘렌, 딸기맛 사탕 줄까?") }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.white.opacity(0.12))
-                        .font(.caption)
-                    Button("🍱 메뉴 추천") { sendMessage("오늘 점심 메뉴 골라줘.") }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.white.opacity(0.12))
-                        .font(.caption)
-                    Button("💤 피곤해") { sendMessage("나 오늘 너무 피곤해.") }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.white.opacity(0.12))
-                        .font(.caption)
-                    Button("🦈 꼬리 만지기") { sendMessage("상어 꼬리 만져봐도 돼?") }
-                        .buttonStyle(.borderedProminent)
-                        .tint(Color.white.opacity(0.12))
-                        .font(.caption)
+                    quickButton("🍭 사탕 주기", "엘렌, 딸기맛 사탕 줄까?")
+                    quickButton("🍱 메뉴 추천", "오늘 점심 메뉴 추천해 줘.")
+                    quickButton("💤 피곤해", "나 오늘 너무 피곤해.")
+                    quickButton("🦈 꼬리 만지기", "상어 꼬리 만져봐도 돼?")
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal)
                 .padding(.vertical, 8)
             }
-            .background(Color(red: 0.09, green: 0.10, blue: 0.13))
+            .background(Color(red: 0.10, green: 0.11, blue: 0.14))
             
+            // 하단 입력창
             HStack(spacing: 10) {
                 Button(action: {
                     voiceManager.toggleRecording { speech in
@@ -194,8 +183,8 @@ struct ContentView: View {
                     voiceManager.isRecording ? "듣고 있어... 말해" : "엘렌에게 말 걸기...",
                     text: voiceManager.isRecording ? $voiceManager.recognizedText : $inputText
                 )
-                .padding(11)
-                .background(Color(red: 0.16, green: 0.18, blue: 0.22))
+                .padding(10)
+                .background(Color(red: 0.18, green: 0.19, blue: 0.22))
                 .foregroundColor(.white)
                 .cornerRadius(20)
                 
@@ -212,73 +201,46 @@ struct ContentView: View {
                 }
             }
             .padding()
-            .background(Color(red: 0.10, green: 0.11, blue: 0.14))
+            .background(Color(red: 0.12, green: 0.13, blue: 0.16))
         }
     }
     
-    func sendMessage(_ text: String) {
-        messages.append(ChatMessage(text: text, isUser: true))
-        isLoading = true
-        
-        if text.contains("사탕") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                isLoading = false
-                sugarLevel = min(100, sugarLevel + 25)
-                let reply = "...어? 진짜? 딸기맛이면 받을게. ...고마워. 당 떨어져서 쓰러지기 직전이었는데 좀 살 것 같네."
-                messages.append(ChatMessage(text: reply, isUser: false))
-                voiceManager.speakEllen(reply)
-            }
-            return
+    func quickButton(_ title: String, _ prompt: String) -> some View {
+        Button(action: { sendMessage(prompt) }) {
+            Text(title)
+                .font(.caption)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(Color(red: 0.18, green: 0.20, blue: 0.26))
+                .foregroundColor(.white)
+                .cornerRadius(14)
         }
-        
-        if text.contains("꼬리") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                isLoading = false
-                let reply = "하? 너 지금 제정신이야? 내 꼬리 손질하는 게 얼마나 귀찮은지 알기나 해? 손대면 가만 안 둬."
-                messages.append(ChatMessage(text: reply, isUser: false))
-                voiceManager.speakEllen(reply)
-            }
-            return
-        }
-        
-        guard let url = URL(string: "https://pollinations.ai") else {
-            isLoading = false
-            return
-        }
-        
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        
-        let systemMsg = "너는 젠레스 존 제로의 엘렌 조다. 상어 수인 메이드이자 여고생이며 항상 피곤하고 귀찮아하지만 맡은 일은 완벽히 처리한다. 100% 건조한 반말만 쓰고 느낌표나 이모티콘은 절대 쓰지 마."
-        let body: [String: Any] = [
-            "model": "openai",
-            "messages": [
-                ["role": "system", "content": systemMsg],
-                ["role": "user", "content": text]
-            ]
-        ]
-        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-        
-        URLSession.shared.dataTask(with: request) { data, _, _ in
-            DispatchQueue.main.async {
-                isLoading = false
-                var finalReply = "...하아. 지금 당 떨어져서 생각할 힘이 없네. 잠깐 뒤에 다시 말해줘."
-                
-                if let data = data,
-                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                   let choices = json["choices"] as? [[String: Any]],
-                   let message = choices.first?["message"] as? [String: Any],
-                   let content = message["content"] as? String {
-                    let trimmed = content.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !trimmed.isEmpty && !trimmed.contains("<!DOCTYPE") {
-                        finalReply = trimmed
-                    }
-                }
-                
-                messages.append(ChatMessage(text: finalReply, isUser: false))
-                voiceManager.speakEllen(finalReply)
-            }
-        }.resume()
     }
-}
+    
+    // 오프라인에서도 즉각 반응하는 엘렌 스마트 두뇌
+    func getInstantEllenReply(_ text: String) -> String? {
+        if text.contains("사탕") {
+            sugarLevel = min(100, sugarLevel + 25)
+            return "...어? 진짜? 딸기맛이면 받을게. ...고마워. 당 떨어져서 쓰러지기 직전이었는데 좀 살 것 같네."
+        }
+        if text.contains("꼬리") {
+            return "하? 너 지금 제정신이야? 내 꼬리 손질하는 게 얼마나 귀찮은지 알기나 해? 손대면 가만 안 둬."
+        }
+        if text.contains("안녕") || text.contains("하이") || text.contains("반가") {
+            return "...안녕. 또 부른 거야? 나 지금 엄청 피곤하거든. 용건만 간단히 말해."
+        }
+        if text.contains("메뉴") || text.contains("배고파") || text.contains("점심") || text.contains("저녁") {
+            return "그런 것까지 내가 정해줘야 돼? ...뭐, 대충 돈까스나 제육볶음 먹어. 기름진 거 먹어야 오후에 안 지치지."
+        }
+        if text.contains("피곤") || text.contains("졸려") || text.contains("힘들") {
+            return "...나만큼 피곤할까. 매일 학교 가랴 메이드 일 하랴... 어쨌든 고생했어. 오늘은 일찍 자."
+        }
+        if text.contains("고마워") || text.contains("감사") {
+            return "...별거 아니니까 신경 쓰지 마. 진짜 고마우면 다음엔 일거리 좀 줄여주든지."
+        }
+        if text.contains("심심") || text.contains("놀아") {
+            return "심심하면 잠이나 자. 난 지금 당장 눕고 싶어서 미치겠는데 넌 배부른 소리 하네."
+        }
+        if text.contains("잘 자") || text.contains("굿나잇") {
+            return "...응, 잘 자. 내일 아침에 일찍 깨우기만 해 봐. 진짜 가만 안 둘 테니까."
+        }
