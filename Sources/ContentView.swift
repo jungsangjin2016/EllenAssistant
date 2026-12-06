@@ -35,8 +35,9 @@ class VoiceManager: ObservableObject {
             recognitionRequest?.endAudio()
             isRecording = false
             if !recognizedText.isEmpty {
-                onFinished(recognizedText)
+                let finalStr = recognizedText
                 recognizedText = ""
+                onFinished(finalStr)
             }
         } else {
             startRecording()
@@ -90,15 +91,12 @@ struct ContentView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-            // 상단 ZZZ 엘렌 조 인테리어 헤더
+            // 상단 ZZZ 엘렌 인테리어 헤더
             HStack(spacing: 12) {
-                ZStack {
-                    Circle()
-                        .fill(Color(red: 0.90, green: 0.18, blue: 0.36))
-                        .frame(width: 40, height: 40)
-                    Text("🦈")
-                        .font(.system(size: 20))
-                }
+                Circle()
+                    .fill(Color.pink)
+                    .frame(width: 38, height: 38)
+                    .overlay(Text("🦈").font(.system(size: 18)))
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("엘렌 조 (Ellen Joe)")
@@ -106,7 +104,7 @@ struct ContentView: View {
                         .foregroundColor(.white)
                     Text("Victoria Housekeeping · 당분 \(sugarLevel)%")
                         .font(.caption2)
-                        .foregroundColor(Color(red: 0.90, green: 0.18, blue: 0.36))
+                        .foregroundColor(.pink)
                 }
                 
                 Spacer()
@@ -115,14 +113,14 @@ struct ContentView: View {
                     .font(.caption)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
-                    .background(Color(red: 0.2, green: 0.22, blue: 0.28))
+                    .background(Color.white.opacity(0.1))
                     .foregroundColor(.gray)
                     .cornerRadius(12)
             }
             .padding()
             .background(Color(red: 0.10, green: 0.11, blue: 0.14))
             
-            // 채팅 내역 영역
+            // 채팅 내역
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 14) {
@@ -132,15 +130,15 @@ struct ContentView: View {
                                 
                                 if !msg.isUser {
                                     Text("🦈")
-                                        .font(.system(size: 16))
+                                        .font(.system(size: 15))
                                         .padding(8)
-                                        .background(Color(red: 0.18, green: 0.12, blue: 0.16))
+                                        .background(Color.pink.opacity(0.2))
                                         .clipShape(Circle())
                                 }
                                 
                                 Text(msg.text)
                                     .padding(13)
-                                    .background(msg.isUser ? Color(red: 0.85, green: 0.20, blue: 0.35) : Color(red: 0.16, green: 0.18, blue: 0.23))
+                                    .background(msg.isUser ? Color.pink : Color(red: 0.16, green: 0.18, blue: 0.23))
                                     .foregroundColor(.white)
                                     .cornerRadius(16)
                                     .frame(maxWidth: 255, alignment: msg.isUser ? .trailing : .leading)
@@ -163,10 +161,25 @@ struct ContentView: View {
             // 빠른 호출 버튼 바
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    quickButton("🍭 사탕 주기", "엘렌, 딸기맛 사탕 줄까?")
-                    quickButton("🍱 메뉴 추천", "오늘 점심 메뉴 골라줘.")
-                    quickButton("💤 피곤해", "나 오늘 너무 피곤해.")
-                    quickButton("🦈 꼬리 만지기", "상어 꼬리 만져봐도 돼?")
+                    Button("🍭 사탕 주기") { sendMessage("엘렌, 딸기맛 사탕 줄까?") }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.white.opacity(0.12))
+                        .font(.caption)
+                    
+                    Button("🍱 메뉴 추천") { sendMessage("오늘 점심 메뉴 골라줘.") }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.white.opacity(0.12))
+                        .font(.caption)
+                    
+                    Button("💤 피곤해") { sendMessage("나 오늘 너무 피곤해.") }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.white.opacity(0.12))
+                        .font(.caption)
+                    
+                    Button("🦈 꼬리 만지기") { sendMessage("상어 꼬리 만져봐도 돼?") }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color.white.opacity(0.12))
+                        .font(.caption)
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
@@ -182,7 +195,7 @@ struct ContentView: View {
                 }) {
                     Image(systemName: voiceManager.isRecording ? "stop.circle.fill" : "mic.circle.fill")
                         .font(.system(size: 32))
-                        .foregroundColor(voiceManager.isRecording ? .red : Color(red: 0.90, green: 0.18, blue: 0.36))
+                        .foregroundColor(voiceManager.isRecording ? .red : .pink)
                 }
                 
                 TextField(
@@ -203,7 +216,7 @@ struct ContentView: View {
                 }) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 32))
-                        .foregroundColor(Color(red: 0.90, green: 0.18, blue: 0.36))
+                        .foregroundColor(.pink)
                 }
             }
             .padding()
@@ -211,25 +224,10 @@ struct ContentView: View {
         }
     }
     
-    func quickButton(_ title: String, _ promptText: String) -> some View {
-        Button(action: {
-            sendMessage(promptText)
-        }) {
-            Text(title)
-                .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .background(Color(red: 0.18, green: 0.20, blue: 0.26))
-                .foregroundColor(.white)
-                .cornerRadius(14)
-        }
-    }
-    
     func sendMessage(_ text: String) {
         messages.append(ChatMessage(text: text, isUser: true))
         isLoading = true
         
-        // 1. 사탕이나 꼬리 등 원작 특화 즉답 (속도 0.3초 + 당분 회복 이벤트)
         if text.contains("사탕") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 isLoading = false
