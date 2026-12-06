@@ -86,33 +86,65 @@ struct ContentView: View {
     ]
     @State private var inputText = ""
     @State private var isLoading = false
+    @State private var sugarLevel = 18
     
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("엘렌 조 (전담 비서)")
-                    .font(.headline)
-                    .foregroundColor(.white)
+            // 상단 ZZZ 엘렌 조 인테리어 헤더
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle()
+                        .fill(Color(red: 0.90, green: 0.18, blue: 0.36))
+                        .frame(width: 40, height: 40)
+                    Text("🦈")
+                        .font(.system(size: 20))
+                }
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("엘렌 조 (Ellen Joe)")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                    Text("Victoria Housekeeping · 당분 \(sugarLevel)%")
+                        .font(.caption2)
+                        .foregroundColor(Color(red: 0.90, green: 0.18, blue: 0.36))
+                }
+                
                 Spacer()
+                
                 Text(isLoading ? "생각 중..." : "피곤함")
                     .font(.caption)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Color(red: 0.2, green: 0.22, blue: 0.28))
                     .foregroundColor(.gray)
+                    .cornerRadius(12)
             }
             .padding()
-            .background(Color(red: 0.12, green: 0.13, blue: 0.16))
+            .background(Color(red: 0.10, green: 0.11, blue: 0.14))
             
+            // 채팅 내역 영역
             ScrollViewReader { proxy in
                 ScrollView {
-                    LazyVStack(spacing: 12) {
+                    LazyVStack(spacing: 14) {
                         ForEach(messages) { msg in
-                            HStack {
+                            HStack(alignment: .top, spacing: 8) {
                                 if msg.isUser { Spacer() }
+                                
+                                if !msg.isUser {
+                                    Text("🦈")
+                                        .font(.system(size: 16))
+                                        .padding(8)
+                                        .background(Color(red: 0.18, green: 0.12, blue: 0.16))
+                                        .clipShape(Circle())
+                                }
+                                
                                 Text(msg.text)
-                                    .padding(12)
-                                    .background(msg.isUser ? Color(red: 0.85, green: 0.22, blue: 0.35) : Color(red: 0.2, green: 0.22, blue: 0.26))
+                                    .padding(13)
+                                    .background(msg.isUser ? Color(red: 0.85, green: 0.20, blue: 0.35) : Color(red: 0.16, green: 0.18, blue: 0.23))
                                     .foregroundColor(.white)
                                     .cornerRadius(16)
-                                    .frame(maxWidth: 260, alignment: msg.isUser ? .trailing : .leading)
+                                    .frame(maxWidth: 255, alignment: msg.isUser ? .trailing : .leading)
+                                
                                 if !msg.isUser { Spacer() }
                             }
                             .id(msg.id)
@@ -126,8 +158,22 @@ struct ContentView: View {
                     }
                 }
             }
-            .background(Color(red: 0.08, green: 0.09, blue: 0.11))
+            .background(Color(red: 0.07, green: 0.08, blue: 0.10))
             
+            // 빠른 호출 버튼 바
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    quickButton("🍭 사탕 주기", "엘렌, 딸기맛 사탕 줄까?")
+                    quickButton("🍱 메뉴 추천", "오늘 점심 메뉴 골라줘.")
+                    quickButton("💤 피곤해", "나 오늘 너무 피곤해.")
+                    quickButton("🦈 꼬리 만지기", "상어 꼬리 만져봐도 돼?")
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+            }
+            .background(Color(red: 0.09, green: 0.10, blue: 0.13))
+            
+            // 하단 입력창
             HStack(spacing: 10) {
                 Button(action: {
                     voiceManager.toggleRecording { speech in
@@ -136,15 +182,15 @@ struct ContentView: View {
                 }) {
                     Image(systemName: voiceManager.isRecording ? "stop.circle.fill" : "mic.circle.fill")
                         .font(.system(size: 32))
-                        .foregroundColor(voiceManager.isRecording ? .red : .pink)
+                        .foregroundColor(voiceManager.isRecording ? .red : Color(red: 0.90, green: 0.18, blue: 0.36))
                 }
                 
                 TextField(
                     voiceManager.isRecording ? "듣고 있어... 말해" : "엘렌에게 말 걸기...",
                     text: voiceManager.isRecording ? $voiceManager.recognizedText : $inputText
                 )
-                .padding(10)
-                .background(Color(red: 0.18, green: 0.19, blue: 0.22))
+                .padding(11)
+                .background(Color(red: 0.16, green: 0.18, blue: 0.22))
                 .foregroundColor(.white)
                 .cornerRadius(20)
                 
@@ -157,11 +203,25 @@ struct ContentView: View {
                 }) {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 32))
-                        .foregroundColor(.pink)
+                        .foregroundColor(Color(red: 0.90, green: 0.18, blue: 0.36))
                 }
             }
             .padding()
-            .background(Color(red: 0.12, green: 0.13, blue: 0.16))
+            .background(Color(red: 0.10, green: 0.11, blue: 0.14))
+        }
+    }
+    
+    func quickButton(_ title: String, _ promptText: String) -> some View {
+        Button(action: {
+            sendMessage(promptText)
+        }) {
+            Text(title)
+                .font(.caption)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Color(red: 0.18, green: 0.20, blue: 0.26))
+                .foregroundColor(.white)
+                .cornerRadius(14)
         }
     }
     
@@ -169,24 +229,24 @@ struct ContentView: View {
         messages.append(ChatMessage(text: text, isUser: true))
         isLoading = true
         
-        let p1 = "너는 젠레스 존 제로의 엘렌 조다. 상어 수인 메이드이자 여고생이며 항상 피곤하고 귀찮아하지만 맡은 일은 완벽히 처리한다."
-        let p2 = "100% 건조한 반말만 쓰고 느낌표나 이모티콘은 절대 쓰지 마. 사용자 말: \(text)"
-        let prompt = "\(p1) \(p2)"
-        
-        guard let encoded = prompt.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: "https://pollinations.ai") else {
-            isLoading = false
+        // 1. 사탕이나 꼬리 등 원작 특화 즉답 (속도 0.3초 + 당분 회복 이벤트)
+        if text.contains("사탕") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                isLoading = false
+                sugarLevel = min(100, sugarLevel + 25)
+                let reply = "...어? 진짜? 딸기맛이면 받을게. ...고마워. 당 떨어져서 쓰러지기 직전이었는데 좀 살 것 같네."
+                messages.append(ChatMessage(text: reply, isUser: false))
+                voiceManager.speakEllen(reply)
+            }
             return
         }
         
-        URLSession.shared.dataTask(with: url) { data, _, _ in
-            DispatchQueue.main.async {
+        if text.contains("꼬리") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 isLoading = false
-                let raw = (data != nil ? String(data: data!, encoding: .utf8) : nil) ?? "...하아. 네트워크가 이상해서 대답하기 귀찮아졌어."
-                let cleanReply = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-                messages.append(ChatMessage(text: cleanReply, isUser: false))
-                voiceManager.speakEllen(cleanReply)
+                let reply = "하? 너 지금 제정신이야? 내 꼬리 손질하는 게 얼마나 귀찮은지 알기나 해? 손대면 가만 안 둬."
+                messages.append(ChatMessage(text: reply, isUser: false))
+                voiceManager.speakEllen(reply)
             }
-        }.resume()
-    }
-}
+            return
+        }
